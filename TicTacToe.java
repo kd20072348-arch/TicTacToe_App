@@ -23,7 +23,7 @@ public class TicTacToe {
                 System.out.println("Player's Turn (" + playerSymbol + ")");
                 playerMove(scanner); // UC3–UC6
 
-                if (checkWin(playerSymbol)) { // UC7
+                if (checkWin(playerSymbol)) { // UC9
                     displayBoard();
                     System.out.println("🎉 Player Wins!");
                     gameOver = true;
@@ -31,9 +31,9 @@ public class TicTacToe {
 
             } else {
                 System.out.println("Computer's Turn (" + computerSymbol + ")");
-                computerMove(); // UC7: Computer random move
+                computerMove(); // UC7
 
-                if (checkWin(computerSymbol)) { // UC7
+                if (checkWin(computerSymbol)) { // UC9
                     displayBoard();
                     System.out.println("💻 Computer Wins!");
                     gameOver = true;
@@ -46,7 +46,7 @@ public class TicTacToe {
                 gameOver = true;
             }
 
-            isPlayerTurn = !isPlayerTurn; // UC8: alternate turns
+            isPlayerTurn = !isPlayerTurn; // UC8
         }
 
         scanner.close();
@@ -96,7 +96,7 @@ public class TicTacToe {
             } else {
                 scanner.next();
             }
-            System.out.println("Invalid input! Try again.");
+            System.out.println("Invalid input! Try again (1–9).");
         }
     }
 
@@ -135,7 +135,7 @@ public class TicTacToe {
     public static void computerMove() {
         Random rand = new Random();
         while (true) {
-            int slot = rand.nextInt(9) + 1; // random from 1 to 9
+            int slot = rand.nextInt(9) + 1; // random 1–9
             int[] rc = convertSlotToIndex(slot);
 
             if (isValidMove(rc[0], rc[1])) {
@@ -145,9 +145,8 @@ public class TicTacToe {
         }
     }
 
-    // ================= UC7: Win & Draw Detection =================
+    // ================= UC9: Win & Draw Detection =================
     public static boolean checkWin(char symbol) {
-
         // Rows
         for (int i = 0; i < 3; i++)
             if (board[i][0] == symbol &&
