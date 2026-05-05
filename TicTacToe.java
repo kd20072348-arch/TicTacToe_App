@@ -12,20 +12,20 @@ public class TicTacToe {
 
         Scanner scanner = new Scanner(System.in);
 
-        initializeBoard();      // UC1
-        tossToDecide();         // UC2
+        initializeBoard();  // UC1
+        tossToDecide();     // UC2
 
         boolean gameOver = false;
 
         while (!gameOver) {
 
-            displayBoard();     // UC1
+            displayBoard();  // UC1
 
             if (isPlayerTurn) {
                 System.out.println("Player's Turn (" + playerSymbol + ")");
-                playerMove(scanner);     // UC3–UC6
+                playerMove(scanner);  // UC3–UC5 + UC6
 
-                if (checkWin(playerSymbol)) {   // UC7
+                if (checkWin(playerSymbol)) {  // UC7
                     displayBoard();
                     System.out.println("🎉 Player Wins!");
                     gameOver = true;
@@ -33,28 +33,28 @@ public class TicTacToe {
 
             } else {
                 System.out.println("Computer's Turn (" + computerSymbol + ")");
-                computerMove();           // UC6
+                computerMove();  // UC7: Computer Makes a Random Move
 
-                if (checkWin(computerSymbol)) { // UC7
+                if (checkWin(computerSymbol)) {  // UC7
                     displayBoard();
                     System.out.println("💻 Computer Wins!");
                     gameOver = true;
                 }
             }
 
-            if (!gameOver && checkDraw()) {     // UC7
+            if (!gameOver && checkDraw()) {  // UC7
                 displayBoard();
                 System.out.println("🤝 It's a Draw!");
                 gameOver = true;
             }
 
-            isPlayerTurn = !isPlayerTurn; // switch turn
+            isPlayerTurn = !isPlayerTurn;  // switch turn
         }
 
         scanner.close();
     }
 
-    // ================= UC1 =================
+    // ================= UC1: Board Setup =================
     public static void initializeBoard() {
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++)
@@ -70,7 +70,7 @@ public class TicTacToe {
         }
     }
 
-    // ================= UC2 =================
+    // ================= UC2: Toss =================
     public static void tossToDecide() {
         Random rand = new Random();
         if (rand.nextInt(2) == 0) {
@@ -86,7 +86,7 @@ public class TicTacToe {
         }
     }
 
-    // ================= UC3 =================
+    // ================= UC3: User Slot =================
     public static int getUserSlot(Scanner scanner) {
         int slot;
         while (true) {
@@ -102,13 +102,13 @@ public class TicTacToe {
         }
     }
 
-    // ================= UC4 =================
+    // ================= UC4: Convert Slot =================
     public static int[] convertSlotToIndex(int slot) {
         int index = slot - 1;
         return new int[]{index / 3, index % 3};
     }
 
-    // ================= UC5 + UC6 =================
+    // ================= UC5 + UC6: Validate & Place Move =================
     public static boolean isValidMove(int row, int col) {
         if (board[row][col] != '-') {
             System.out.println("Cell already occupied! Try again.");
@@ -133,10 +133,11 @@ public class TicTacToe {
         }
     }
 
+    // ================= UC7: Computer Random Move =================
     public static void computerMove() {
         Random rand = new Random();
         while (true) {
-            int slot = rand.nextInt(9) + 1;
+            int slot = rand.nextInt(9) + 1;  // random 1–9
             int[] rc = convertSlotToIndex(slot);
 
             if (isValidMove(rc[0], rc[1])) {
@@ -146,7 +147,7 @@ public class TicTacToe {
         }
     }
 
-    // ================= UC7 =================
+    // ================= UC7: Win & Draw Detection =================
     public static boolean checkWin(char symbol) {
 
         // Rows
