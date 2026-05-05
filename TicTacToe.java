@@ -14,35 +14,58 @@ public class TicTacToe {
 
         initializeBoard();      // UC1
         tossToDecide();         // UC2
-        displayBoard();         // UC1
 
-        if (isPlayerTurn) {
-            System.out.println("Player's Turn");
-            playerMove(scanner);
-        } else {
-            System.out.println("Computer's Turn");
-            computerMove();
+        boolean gameOver = false;
+
+        while (!gameOver) {
+
+            displayBoard();     // UC1
+
+            if (isPlayerTurn) {
+                System.out.println("Player's Turn (" + playerSymbol + ")");
+                playerMove(scanner);     // UC3–UC6
+
+                if (checkWin(playerSymbol)) {   // UC7
+                    displayBoard();
+                    System.out.println("🎉 Player Wins!");
+                    gameOver = true;
+                }
+
+            } else {
+                System.out.println("Computer's Turn (" + computerSymbol + ")");
+                computerMove();           // UC6
+
+                if (checkWin(computerSymbol)) { // UC7
+                    displayBoard();
+                    System.out.println("💻 Computer Wins!");
+                    gameOver = true;
+                }
+            }
+
+            if (!gameOver && checkDraw()) {     // UC7
+                displayBoard();
+                System.out.println("🤝 It's a Draw!");
+                gameOver = true;
+            }
+
+            isPlayerTurn = !isPlayerTurn; // switch turn
         }
 
-        displayBoard();
         scanner.close();
     }
 
     // ================= UC1 =================
     public static void initializeBoard() {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
                 board[i][j] = '-';
-            }
-        }
     }
 
     public static void displayBoard() {
         System.out.println("\nCurrent Board:");
         for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
+            for (int j = 0; j < 3; j++)
                 System.out.print(board[i][j] + " ");
-            }
             System.out.println();
         }
     }
@@ -50,32 +73,62 @@ public class TicTacToe {
     // ================= UC2 =================
     public static void tossToDecide() {
         Random rand = new Random();
-        int toss = rand.nextInt(2);
-
-        if (toss == 0) {
+        if (rand.nextInt(2) == 0) {
             isPlayerTurn = true;
             playerSymbol = 'X';
             computerSymbol = 'O';
-            System.out.println("Player starts with X");
+            System.out.println("Player starts first with X");
         } else {
             isPlayerTurn = false;
             playerSymbol = 'O';
             computerSymbol = 'X';
-            System.out.println("Computer starts with X");
+            System.out.println("Computer starts first with X");
         }
     }
 
-    // ================= UC3 + UC4 + UC5 =================
+    // ================= UC3 =================
+    public static int getUserSlot(Scanner scanner) {
+        int slot;
+        while (true) {
+            System.out.print("Enter slot number (1-9): ");
+            if (scanner.hasNextInt()) {
+                slot = scanner.nextInt();
+                if (slot >= 1 && slot <= 9)
+                    return slot;
+            } else {
+                scanner.next();
+            }
+            System.out.println("Invalid input! Try again.");
+        }
+    }
+
+    // ================= UC4 =================
+    public static int[] convertSlotToIndex(int slot) {
+        int index = slot - 1;
+        return new int[]{index / 3, index % 3};
+    }
+
+    // ================= UC5 + UC6 =================
+    public static boolean isValidMove(int row, int col) {
+        if (board[row][col] != '-') {
+            System.out.println("Cell already occupied! Try again.");
+            return false;
+        }
+        return true;
+    }
+
+    public static void placeMove(int row, int col, char symbol) {
+        board[row][col] = symbol;
+    }
+
     public static void playerMove(Scanner scanner) {
         while (true) {
-            int slot = getUserSlot(scanner);              // UC3
-            int[] rc = convertSlotToIndex(slot);          // UC4
+            int slot = getUserSlot(scanner);
+            int[] rc = convertSlotToIndex(slot);
 
-            if (isValidMove(rc[0], rc[1])) {              // UC5
+            if (isValidMove(rc[0], rc[1])) {
                 placeMove(rc[0], rc[1], playerSymbol);
                 break;
-            } else {
-                System.out.println("Try another slot.");
             }
         }
     }
@@ -93,47 +146,42 @@ public class TicTacToe {
         }
     }
 
-    // UC3
-    public static int getUserSlot(Scanner scanner) {
-        int slot;
-        while (true) {
-            System.out.print("Enter slot number (1-9): ");
-            if (scanner.hasNextInt()) {
-                slot = scanner.nextInt();
-                if (slot >= 1 && slot <= 9) {
-                    return slot;
-                }
-            } else {
-                scanner.next();
-            }
-            System.out.println("Invalid input. Enter a number from 1 to 9.");
-        }
+    // ================= UC7 =================
+    public static boolean checkWin(char symbol) {
+
+        // Rows
+        for (int i = 0; i < 3; i++)
+            if (board[i][0] == symbol &&
+                board[i][1] == symbol &&
+                board[i][2] == symbol)
+                return true;
+
+        // Columns
+        for (int j = 0; j < 3; j++)
+            if (board[0][j] == symbol &&
+                board[1][j] == symbol &&
+                board[2][j] == symbol)
+                return true;
+
+        // Diagonals
+        if (board[0][0] == symbol &&
+            board[1][1] == symbol &&
+            board[2][2] == symbol)
+            return true;
+
+        if (board[0][2] == symbol &&
+            board[1][1] == symbol &&
+            board[2][0] == symbol)
+            return true;
+
+        return false;
     }
 
-    // UC4
-    public static int[] convertSlotToIndex(int slot) {
-        int index = slot - 1;
-        int row = index / 3;
-        int col = index % 3;
-        return new int[]{row, col};
-    }
-
-    // UC5
-    public static boolean isValidMove(int row, int col) {
-        if (row < 0 || row > 2 || col < 0 || col > 2) {
-            System.out.println("Move out of bounds!");
-            return false;
-        }
-
-        if (board[row][col] != '-') {
-            System.out.println("Cell already occupied!");
-            return false;
-        }
-
+    public static boolean checkDraw() {
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                if (board[i][j] == '-')
+                    return false;
         return true;
-    }
-
-    public static void placeMove(int row, int col, char symbol) {
-        board[row][col] = symbol;
     }
 }
