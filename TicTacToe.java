@@ -10,31 +10,25 @@ public class TicTacToe {
 
     public static void main(String[] args) {
 
-        initializeBoard();      // UC1
-        tossToDecide();         // UC2
-        displayBoard();
-
         Scanner scanner = new Scanner(System.in);
 
-        // Only demonstrating one move (as per UC1–UC4 scope)
+        initializeBoard();      // UC1
+        tossToDecide();         // UC2
+        displayBoard();         // UC1
+
         if (isPlayerTurn) {
             System.out.println("Player's Turn");
-            int slot = getUserSlot(scanner);        // UC3
-            int[] rc = convertSlotToIndex(slot);    // UC4
-            placeMove(rc[0], rc[1], playerSymbol);
+            playerMove(scanner);
         } else {
             System.out.println("Computer's Turn");
-            Random rand = new Random();
-            int slot = rand.nextInt(9) + 1;
-            int[] rc = convertSlotToIndex(slot);
-            placeMove(rc[0], rc[1], computerSymbol);
+            computerMove();
         }
 
         displayBoard();
         scanner.close();
     }
 
-    // UC1 – Initialize board
+    // ================= UC1 =================
     public static void initializeBoard() {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
@@ -43,7 +37,6 @@ public class TicTacToe {
         }
     }
 
-    // UC1 – Display board
     public static void displayBoard() {
         System.out.println("\nCurrent Board:");
         for (int i = 0; i < 3; i++) {
@@ -54,7 +47,7 @@ public class TicTacToe {
         }
     }
 
-    // UC2 – Toss to decide first player
+    // ================= UC2 =================
     public static void tossToDecide() {
         Random rand = new Random();
         int toss = rand.nextInt(2);
@@ -72,7 +65,35 @@ public class TicTacToe {
         }
     }
 
-    // UC3 – Get user slot input
+    // ================= UC3 + UC4 + UC5 =================
+    public static void playerMove(Scanner scanner) {
+        while (true) {
+            int slot = getUserSlot(scanner);              // UC3
+            int[] rc = convertSlotToIndex(slot);          // UC4
+
+            if (isValidMove(rc[0], rc[1])) {              // UC5
+                placeMove(rc[0], rc[1], playerSymbol);
+                break;
+            } else {
+                System.out.println("Try another slot.");
+            }
+        }
+    }
+
+    public static void computerMove() {
+        Random rand = new Random();
+        while (true) {
+            int slot = rand.nextInt(9) + 1;
+            int[] rc = convertSlotToIndex(slot);
+
+            if (isValidMove(rc[0], rc[1])) {
+                placeMove(rc[0], rc[1], computerSymbol);
+                break;
+            }
+        }
+    }
+
+    // UC3
     public static int getUserSlot(Scanner scanner) {
         int slot;
         while (true) {
@@ -85,11 +106,11 @@ public class TicTacToe {
             } else {
                 scanner.next();
             }
-            System.out.println("Invalid input. Try again.");
+            System.out.println("Invalid input. Enter a number from 1 to 9.");
         }
     }
 
-    // UC4 – Convert slot to row & column
+    // UC4
     public static int[] convertSlotToIndex(int slot) {
         int index = slot - 1;
         int row = index / 3;
@@ -97,12 +118,22 @@ public class TicTacToe {
         return new int[]{row, col};
     }
 
-    // UC4 – Place move on board
-    public static void placeMove(int row, int col, char symbol) {
-        if (board[row][col] == '-') {
-            board[row][col] = symbol;
-        } else {
-            System.out.println("Cell already occupied!");
+    // UC5
+    public static boolean isValidMove(int row, int col) {
+        if (row < 0 || row > 2 || col < 0 || col > 2) {
+            System.out.println("Move out of bounds!");
+            return false;
         }
+
+        if (board[row][col] != '-') {
+            System.out.println("Cell already occupied!");
+            return false;
+        }
+
+        return true;
+    }
+
+    public static void placeMove(int row, int col, char symbol) {
+        board[row][col] = symbol;
     }
 }
